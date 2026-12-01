@@ -97,7 +97,7 @@ export default function CouponModal({ open, onClose, onSuccess, initialData }) {
                 Coupon Code
             </Typography>
             <TextField
-                placeholder="e.g. SUMMER2024"
+                placeholder="e.g. SUMMER2024 (max 10 characters)"
                 name="code"
                 fullWidth
                 value={formData.code}
