@@ -1017,6 +1017,14 @@ const mapApiSize = (item) => ({
 
 const isFilledSize = (r) => r.size.trim() || r.price !== "" || r.stock !== "";
 
+// CHANGED: base product price = smallest size price above 0.
+// The backend requires the base price to be greater than 0, so a 0-priced size never becomes the base price.
+const pickBasePrice = (prices) => {
+  const positive = prices.filter((n) => n > 0);
+  if (positive.length) return Math.min(...positive);
+  return prices.length ? Math.min(...prices) : "";
+};
+
 // validates size rows and returns { payload } or { error }
 const buildSizePayload = (rows, where = "") => {
   const filled = rows.filter(isFilledSize);
@@ -1027,7 +1035,10 @@ const buildSizePayload = (rows, where = "") => {
   for (const r of filled) {
     const name = r.size.trim();
     if (!name) return { error: `Every size needs a name${where}` };
-    if (!(Number(r.price) > 0)) return { error: `Price for "${name}"${where} must be greater than zero` };
+    // CHANGED: 0 is allowed, empty / non-numeric / negative is rejected
+    if (r.price === "" || !Number.isFinite(Number(r.price)) || Number(r.price) < 0) {
+      return { error: `Price for "${name}"${where} must be 0 or more` };
+    }
     if (r.stock === "" || !Number.isInteger(Number(r.stock)) || Number(r.stock) < 0) {
       return { error: `Stock for "${name}"${where} must be a whole number, 0 or more` };
     }
@@ -1616,11 +1627,14 @@ export default function useProductForm({ open, onClose, onSuccess, initialData }
     [colors],
   );
 
-  // NEW: base product price = smallest size price (across all colours in colour mode)
+  // CHANGED: base product price shown in the form = smallest size price above 0 (across all colours in colour mode)
   const derivedBasePrice = useMemo(() => {
     const rows = sizePricingMode === "colors" ? sizeColors.flatMap((c) => c.sizes) : pricedSizes;
-    const prices = rows.map((r) => Number(r.price)).filter((n) => n > 0);
-    return prices.length ? Math.min(...prices) : "";
+    const prices = rows
+      .filter((r) => r.price !== "")
+      .map((r) => Number(r.price))
+      .filter((n) => Number.isFinite(n) && n >= 0);
+    return pickBasePrice(prices);
   }, [sizePricingMode, sizeColors, pricedSizes]);
 
   const handleSubmit = async () => {
@@ -1657,7 +1671,7 @@ export default function useProductForm({ open, onClose, onSuccess, initialData }
       return;
     }
 
-    // Fine Art: every size needs a name, a price and its own stock
+    // Fine Art: every size needs a name, a price (0 or more) and its own stock
     if (isArt) {
       const filledRows = sizes.filter((r) => r.size.trim() || r.price !== "" || r.stock !== "");
       if (filledRows.length === 0) {
@@ -1669,7 +1683,11 @@ export default function useProductForm({ open, onClose, onSuccess, initialData }
         const name = r.size.trim();
         const label = name ? `"${name}"` : "a size";
         if (!name) { toast.error("Every size needs a name"); return; }
-        if (!(Number(r.price) > 0)) { toast.error(`Price for ${label} must be greater than zero`); return; }
+        // CHANGED: old commented line removed, 0 is allowed
+        if (r.price === "" || !Number.isFinite(Number(r.price)) || Number(r.price) < 0) {
+          toast.error(`Price for ${label} must be 0 or more`);
+          return;
+        }
         if (r.stock === "" || !Number.isInteger(Number(r.stock)) || Number(r.stock) < 0) {
           toast.error(`Stock for ${label} must be a whole number, 0 or more`);
           return;
@@ -1691,7 +1709,8 @@ export default function useProductForm({ open, onClose, onSuccess, initialData }
         const result = buildSizePayload(pricedSizes);
         if (result.error) { toast.error(result.error); return; }
         sizeOnlyPayload = result.payload;
-        basePrice = Math.min(...sizeOnlyPayload.map((s) => s.price));
+        // CHANGED: smallest price above 0
+        basePrice = pickBasePrice(sizeOnlyPayload.map((s) => s.price));
       } else {
         const rows = sizeColors.filter((c) => !isBlankSizeColor(c));
         if (rows.length === 0) {
@@ -1721,7 +1740,14 @@ export default function useProductForm({ open, onClose, onSuccess, initialData }
           });
           colorPricingRows.push(c);
         }
-        basePrice = Math.min(...allPrices);
+        // CHANGED: smallest price above 0
+        basePrice = pickBasePrice(allPrices);
+      }
+
+      // CHANGED: the backend needs a base price above 0, so at least one size must be priced
+      if (!(basePrice > 0)) {
+        toast.error("At least one size must have a price greater than zero");
+        return;
       }
     }
 

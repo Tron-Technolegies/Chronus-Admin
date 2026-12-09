@@ -1842,9 +1842,7 @@ export default function ProductFormPage() {
                         />
                       </Box>
                     ))}
-                  </Box>
-                )}
-                <Button
+                    <Button
                         size="small"
                         variant="outlined"
                         onClick={addSizeColor}
@@ -1858,7 +1856,24 @@ export default function ProductFormPage() {
                         }}
                       >
                         + Add Colour
-                      </Button>
+                    </Button>
+                  </Box>
+                )}
+                {/* <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={addSizeColor}
+                    sx={{
+                      textTransform: "none",
+                      borderColor: "#3D1613",
+                      color: "#3D1613",
+                      fontSize: "0.75rem",
+                      px: 1.5,
+                      "&:hover": { bgcolor: "#f9eded", borderColor: "#3D1613" },
+                    }}
+                  >
+                    + Add Colour
+                </Button> */}
               </Box>
             )}
           </Box>
