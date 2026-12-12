@@ -5,12 +5,14 @@ import { GoStack } from "react-icons/go";
 import { LuTag } from "react-icons/lu";
 import { IoTicketOutline } from "react-icons/io5";
 import { IoMdClose } from "react-icons/io";
-import { MdLogout } from "react-icons/md";
+import { MdLogout, MdDeliveryDining } from "react-icons/md";
 import { TbLayoutList } from "react-icons/tb";
 import { PiPictureInPictureBold } from "react-icons/pi";
 import { BsLayers } from "react-icons/bs";
 import { MdLocalShipping } from "react-icons/md";
 import { clearAuthTokens, isSuperAdmin } from "../../utils/auth";
+import { BsPercent } from "react-icons/bs";
+
 
 const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   const { pathname } = useLocation();
@@ -34,6 +36,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
     { name: "Suppliers", path: "/suppliers", icon: BsTruck },
     { name: "Coupons", path: "/coupon", icon: IoTicketOutline },
     { name: "Shipping Partners", path: "/shipping-partners", icon: MdLocalShipping },
+    { name: "DHL Markup", path: "/dhl-markup", icon: BsPercent, superAdminOnly: true },
+    { name: "Local Delivery", path: "/local-delivery", icon: MdDeliveryDining },
     // { name: "Settings", path: "/settings", icon: BsGear },
   ];
 

@@ -149,3 +149,15 @@ export const getShippingPartner = (id) => API.get(`/shipping-partners/${id}/`);
 export const updateShippingPartner = (id, data) => API.put(`/shipping-partners/${id}/update/`, data);
 export const deleteShippingPartner = (id) => API.delete(`/shipping-partners/${id}/delete/`);
   
+
+// --- DHL ---
+export const getDhlMarkup = () => API.get("/dhl/markup/");
+export const updateDhlMarkup = (markup) =>
+  API.post("/dhl/markup/", { markup_percentage: markup });
+
+
+// --- Local Delivery Requests ---
+export const getLocalDeliveryRequests = () => API.get("/local-delivery/");
+export const getLocalDeliveryRequest = (id) => API.get(`/local-delivery/${id}/`);
+export const updateLocalDeliveryRequest = (id, data) =>
+  API.patch(`/local-delivery/${id}/update/`, data);

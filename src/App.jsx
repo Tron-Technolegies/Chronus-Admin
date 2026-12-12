@@ -20,6 +20,8 @@ import PublicRoute from "./components/PublicRoute";
 import { Toaster } from "react-hot-toast";
 import ShippingPartners from "./pages/ShippingPartners";
 import { isSuperAdmin } from "./utils/auth";
+import DhlMarkupSettings from "./pages/DhlMarkupSettings";
+import LocalDeliveryRequests from "./pages/LocalDeliveryRequests";
 
 const IndexRoute = () => {
   return isSuperAdmin() ? <Dashboard /> : <Navigate to="/products" replace />;
@@ -70,7 +72,9 @@ function App() {
             <Route path="/coupon" element={<Coupons />} />
             <Route path="/subcategories" element={<SubCategories />} />
             <Route path="orders" element={<Orders />} />
+            <Route path="local-delivery" element={<LocalDeliveryRequests />} />
             <Route path="shipping-partners" element={<ShippingPartners />} />
+            <Route path="dhl-markup" element={<ProtectedRoute superAdminOnly><DhlMarkupSettings /></ProtectedRoute>}/>
           </Route>
         </Route>
 
