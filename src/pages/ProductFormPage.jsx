@@ -2821,7 +2821,7 @@ export default function ProductFormPage() {
           </Box>
         </Box>
 
-        {/* NEW: customs information for DHL international shipping */}
+        {/* NEW: customs information for DHL international shipping
         <Box sx={{ mb: 2 }}>
           <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: "#333" }}>
             Customs Information (required for DHL international shipping)
@@ -2852,6 +2852,38 @@ export default function ProductFormPage() {
                 sx={inputStyles}
               />
             </Box>
+          </Box>
+        </Box> */}
+        {/* customs information for DHL international shipping */}
+        <Box sx={{ mb: 2 }}>
+          <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: "#333" }}>
+            Customs Information (required for DHL international shipping)
+          </Typography>
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr 1fr" }, gap: 2, alignItems: "start" }}>
+            {[
+              { name: "hs_code", label: "Outbound HS Code", placeholder: "e.g. 4202.21", max: 20 },
+              { name: "inbound_hs_code", label: "Inbound HS Code", placeholder: "e.g. 4202.21", max: 20 },
+              { name: "country_of_manufacture", label: "Country of Manufacture", placeholder: "e.g. IT", max: 2, helper: "Two-letter ISO country code" },
+            ].map((f) => (
+              <Box key={f.name}>
+                <Typography variant="subtitle2" sx={{ mb: 0.5, fontWeight: 600, color: "#333" }}>
+                  {f.label}
+                </Typography>
+                <TextField
+                  placeholder={f.placeholder}
+                  name={f.name}
+                  fullWidth
+                  inputProps={{
+                    maxLength: f.max,
+                    style: f.name === "country_of_manufacture" ? { textTransform: "uppercase" } : undefined,
+                  }}
+                  value={formData[f.name] ?? ""}
+                  onChange={handleChange}
+                  helperText={f.helper}
+                  sx={inputStyles}
+                />
+              </Box>
+            ))}
           </Box>
         </Box>
 

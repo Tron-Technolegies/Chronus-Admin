@@ -1987,8 +1987,9 @@ const DEFAULT_FORM_DATA = {
   length: "",
   width: "",
   height: "",
-  hs_code: "", // NEW: customs commodity code
-  country_of_manufacture: "", // NEW: two-letter ISO code
+  hs_code: "", // outbound customs code
+  inbound_hs_code: "", // inbound customs code
+  country_of_manufacture: "", // two-letter ISO code
 };
 
 const EMPTY_SPEC_ROW = { key: "", value: "" };
@@ -2166,8 +2167,9 @@ export default function useProductForm({ open, onClose, onSuccess, initialData }
         length: initialData.length || "",
         width: initialData.width || "",
         height: initialData.height || "",
-        hs_code: initialData.hs_code || "", // NEW
-        country_of_manufacture: initialData.country_of_manufacture || "", // NEW
+        hs_code: initialData.hs_code || "",
+        inbound_hs_code: initialData.inbound_hs_code || "",
+        country_of_manufacture: initialData.country_of_manufacture || "",
       });
 
       const existingSpec = initialData.specification;
@@ -2846,6 +2848,7 @@ export default function useProductForm({ open, onClose, onSuccess, initialData }
 
     // NEW: customs info. Always sent; an empty string clears the value on the backend.
     data.append("hs_code", (formData.hs_code || "").trim());
+    data.append("inbound_hs_code", (formData.inbound_hs_code || "").trim());   // the new line
     data.append("country_of_manufacture", countryCode);
 
     if (formData.image) data.append("image", formData.image);
